@@ -1,0 +1,121 @@
+﻿@{
+    Layout = "_Layout";
+    ViewData["Title"] = "Müşteri İşlemleri";
+
+    var gatewayUrl = "https://localhost:7010/api";
+}
+
+@* Sayfaya özel CSS'ler *@
+<style>
+    .demo-container h1 {
+        text-align: left !important;
+        font-weight: 500 !important;
+        font-size: 24px !important;
+        margin-bottom: 70px !important;
+    }
+
+    #CustomerGrid {
+        height: 440px;
+    }
+</style>
+
+<section>
+    <div class="demo-container">
+        <h1>Müşteri İşlemleri</h1>
+        <div id="CustomerGrid"></div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(() => {
+            const URL = '@gatewayUrl';
+
+            const customersStore = new DevExpress.data.CustomStore({
+                key: 'cus_ID',
+                load() {
+                    return sendRequest(`${URL}/Customers`);
+                },
+                insert(values) {
+                    return sendRequest(`${URL}/Customers`, 'POST', values);
+                },
+                update(key, values) {
+                    return sendRequest(`${URL}/Customers/${key}`, 'PUT', values);
+                },
+                remove(key) {
+                    return sendRequest(`${URL}/Customers/${key}`, 'DELETE');
+                }
+            });
+
+            const dataGrid = $('#CustomerGrid').dxDataGrid({
+                dataSource: customersStore,
+                repaintChangesOnly: true,
+                showBorders: true,
+                columnAutoWidth: true,
+                height: 500,
+                editing: {
+                    refreshMode: 'reshape',
+                    mode: 'row',
+                    allowAdding: true,
+                    allowUpdating: true,
+                    allowDeleting: true,
+                },
+                scrolling: {
+                    mode: 'virtual',
+                    showscrollbar: 'always'
+                },
+                filterRow: {
+                    visible: true,
+                    applyFilter: 'auto',
+                },
+                columns: [
+                    {
+                        dataField: 'cus_ID',
+                        caption: 'ID',
+                        alignment: 'left',
+                        allowFiltering: true,
+                        allowEditing: false
+                    },
+                    {
+                        dataField: 'cusName',
+                        caption: 'Müşteri Adı',
+                        alignment: 'left',
+                        allowFiltering: true
+                    },
+                    {
+                        dataField: 'tcvkn',
+                        caption: 'TC/VKN',
+                        alignment: 'left',
+                        allowFiltering: true
+                    },
+                ],
+            }).dxDataGrid('instance');
+
+            function sendRequest(url, method = 'GET', data) {
+                const d = $.Deferred();
+
+                const ajaxOptions = {
+                    method,
+                    cache: false,
+                    xhrFields: { withCredentials: true },
+                };
+
+                if (method === 'POST' || method === 'PUT') {
+                    ajaxOptions.contentType = 'application/json';
+                    if (data) ajaxOptions.data = JSON.stringify(data);
+                }
+
+                $.ajax(url, ajaxOptions)
+                    .done((result) => d.resolve(Array.isArray(result) ? result : result.data))
+                    .fail((xhr) => {
+                        let backendMessage = xhr.responseJSON ? (xhr.responseJSON.title || xhr.responseJSON.Message || JSON.stringify(xhr.responseJSON.errors)) : xhr.statusText;
+                        DevExpress.ui.notify(backendMessage, 'error', 5000);
+
+                        d.reject(backendMessage);
+                    });
+
+                return d.promise();
+            }
+        });
+    </script>
+}

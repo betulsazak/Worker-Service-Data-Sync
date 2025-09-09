@@ -1,0 +1,133 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Uygulama Adı</title>
+
+    @* CSS Dosyaları *@
+    <link rel="stylesheet" href="~/css/site.css" />
+    <link href='https://cdn.boxicons.com/fonts/basic/boxicons.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdn3.devexpress.com/jslib/23.2.4/css/dx.light.css">
+
+    
+    <style>
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        
+        body {
+            margin: 0;
+            padding-top: 80px;
+        }
+
+        
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            padding: 20px 100px;
+            display: flex;
+            align-items: center;
+            z-index: 1000;
+            background-color: rgb(202, 51, 51);
+            font-weight: 500;
+            font-size: 16px;
+        }
+
+          
+            header a,
+            header .logo,
+            nav a {
+                color: white !important;
+            }
+
+       
+        .logo {
+            font-size: 30px;
+            text-decoration: none;
+            font-weight: 700;
+            margin-right: auto;
+        }
+
+        
+        nav a {
+            text-decoration: none;
+            font-weight: 500;
+            margin-left: 40px;
+        }
+
+           
+            nav a.login-btn {
+                display: inline-block;
+                padding: 8px 16px;
+                border: 2px solid white;
+                border-radius: 6px;
+                transition: all 0.3s ease;
+            }
+
+                nav a.login-btn:hover {
+                    background-color: white;
+                    color: #222;
+                }
+
+        
+        section {
+            width: 100%;
+            height: 100vh;
+            background: white;
+            background-size: 400% 400%;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+       
+        .content {
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        #grid {
+            height: 440px;
+        }
+
+        .demo-container h1 {
+            text-align: left !important;
+            font-weight: 500 !important;
+            font-size: 24px !important;
+            margin-bottom: 70px !important;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <a href="@Url.Action("Index", "Home")" class="logo">Logo</a>
+        <nav>
+            <a href="@Url.Action("Index", "Home")">Home</a>
+            <a href="@Url.Action("Collection", "Home")">Collection</a>
+            <a href="@Url.Action("Customer", "Home")">Customer</a>
+            <a href="@Url.Action("Report", "Home")">Report</a>
+            <a href="@Url.Action("Login", "Home")" class="login-btn">Login</a>
+        </nav>
+    </header>
+
+    <main role="main" class="pb-3">
+        @RenderBody()
+    </main>
+
+   
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn3.devexpress.com/jslib/23.2.4/js/dx.all.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,138 @@
+﻿@{
+    
+    Layout = "_Layout";
+    ViewData["Title"] = "Müşteri Rapor Atama";
+
+    // Backend adresini dinamik olarak yönetmek için C# değişkeni kullanma.
+    var gatewayUrl = "https://localhost:7010/api/MusteriKontrol";
+}
+
+<section>
+    <div class="demo-container">
+        <h1>Müşteri - Rapor Atamaları</h1>
+        <div id="grid"></div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        $(() => {
+            
+            const URL = '@gatewayUrl';
+
+            const assignmentsStore = new DevExpress.data.CustomStore({
+                key: ["cus_ID", "query_ID"],
+                load() {
+                    return sendRequest(`${URL}/assignments`);
+                },
+                insert(values) {
+                    return sendRequest(
+                        `${URL}/customer/${values.cus_ID}/report/${values.query_ID}`,
+                        "POST"
+                    );
+                },
+                update(key, values) {
+                    const cus_ID = key.cus_ID;
+                    const oldQuery_ID = key.query_ID;
+                    const newQuery_ID = values.query_ID;
+                    return sendRequest(
+                        `${URL}/customer/${cus_ID}/report/${oldQuery_ID}/update/${newQuery_ID}`,
+                        "PUT"
+                    );
+                },
+                remove(values) {
+                    return sendRequest(
+                        `${URL}/customer/${values.cus_ID}/report/${values.query_ID}`,
+                        "DELETE"
+                    );
+                },
+            });
+
+            const dataGrid = $("#grid")
+                .dxDataGrid({
+                    dataSource: assignmentsStore,
+                    repaintChangesOnly: true,
+                    showBorders: true,
+                    editing: {
+                        refreshMode: "reshape",
+                        mode: "cell",
+                        allowAdding: true,
+                        allowUpdating: true,
+                        allowDeleting: true,
+                    },
+                    scrolling: { mode: "virtual" },
+                    filterRow: {
+                        visible: true,
+                        applyFilter: "auto",
+                    },
+                    columns: [
+                        {
+                            dataField: "cus_ID",
+                            caption: "Customer",
+                            allowfiltering: true,
+                            alignment: "left",
+                            lookup: {
+                                dataSource: new DevExpress.data.CustomStore({
+                                    key: "value",
+                                    loadMode: "raw",
+                                    load() {
+                                        return sendRequest(`${URL}/customers-lookup`);
+                                    },
+                                }),
+                                valueExpr: "value",
+                                displayExpr: "text",
+                            },
+                        },
+                        {
+                            dataField: "query_ID",
+                            caption: "Report",
+                            allowfiltering: true,
+                            alignment: "left",
+                            lookup: {
+                                dataSource: new DevExpress.data.CustomStore({
+                                    key: "value",
+                                    loadMode: "raw",
+                                    load() {
+                                        return sendRequest(`${URL}/reports-lookup`);
+                                    },
+                                }),
+                                valueExpr: "value",
+                                displayExpr: "text",
+                            },
+                        },
+                    ],
+                })
+                .dxDataGrid("instance");
+
+            function sendRequest(url, method = "GET", data) {
+                const d = $.Deferred();
+
+                const ajaxOptions = {
+                    method,
+                    cache: false,
+                    xhrFields: { withCredentials: true },
+                };
+
+                if (method === "POST" || method === "PUT" || method === "DELETE") {
+                    ajaxOptions.contentType = "application/json";
+                    if (data) ajaxOptions.data = JSON.stringify(data);
+                }
+
+                $.ajax(url, ajaxOptions)
+                    .done((result) => d.resolve(Array.isArray(result) ? result : result.data))
+                    .fail((xhr) => {
+                        let backendMessage = xhr.responseJSON
+                            ? xhr.responseJSON.title ||
+                              xhr.responseJSON.Message ||
+                              JSON.stringify(xhr.responseJSON.errors)
+                            : xhr.statusText;
+                        DevExpress.ui.notify(backendMessage, "error", 5000);
+
+                        d.reject(backendMessage);
+                    });
+
+                return d.promise();
+            }
+        });
+    </script>
+}
